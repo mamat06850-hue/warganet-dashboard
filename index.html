@@ -1084,6 +1084,13 @@
             <div class="login-divider">atau</div>
             <div class="login-toggle"><button onclick="showAdminLogin()"><i class="fas fa-arrow-left" style="font-size:0.75rem;"></i> Masuk sebagai Admin</button></div>
         </div>
+
+        <!-- Tombol reset akun (kalau lupa password) -->
+        <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);">
+            <button onclick="resetSemuaAkun()" style="background:none;border:none;color:#fca5a5;font-size:0.75rem;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:underline;">
+                <i class="fas fa-redo"></i> Lupa kata sandi? Reset semua akun ke default
+            </button>
+        </div>
     </div>
 </div>
 
@@ -1482,6 +1489,15 @@ function loadMembers() { const d = localStorage.getItem(MEMBERS_KEY); return d ?
 function loadTasks() { const d = localStorage.getItem(TASKS_KEY); return d ? JSON.parse(d) : JSON.parse(JSON.stringify(DEFAULT_TASKS)); }
 function loadAdmin() { const d = localStorage.getItem(ADMIN_KEY); return d ? JSON.parse(d) : { nama: 'Admin', email: '', username: 'admin', password: 'admin123' }; }
 
+// === RESET AKUN DEFAULT (jalan 1× per versi baru) ===
+const APP_VERSION = 'v5_reset_login';
+if (localStorage.getItem('wt_version') !== APP_VERSION) {
+    localStorage.removeItem(MEMBERS_KEY);
+    localStorage.removeItem(ADMIN_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.setItem('wt_version', APP_VERSION);
+}
+
 let members = loadMembers();
 let tasks = loadTasks();
 let admin = loadAdmin();
@@ -1522,6 +1538,15 @@ function populateLoginSelect() {
 }
 
 function showAdminLogin() { document.getElementById('adminLoginForm').style.display = ''; document.getElementById('memberLoginForm').style.display = 'none'; }
+
+function resetSemuaAkun() {
+    if (!confirm('Reset semua akun ke default? Data tugas/checklist tetap aman.\n\nAdmin: admin / admin123\nAnggota: nama / namalower+123 (contoh: ipul / ipul123)')) return;
+    localStorage.removeItem(MEMBERS_KEY);
+    localStorage.removeItem(ADMIN_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    alert('Akun berhasil direset!\n\nLOGIN ADMIN:\nUsername: admin\nKata Sandi: admin123\n\nLOGIN ANGGOTA:\nPilih nama lalu masukkan password [nama]+123\n(contoh: ipul123, delon123, dll)');
+    location.reload();
+}
 function showMemberLogin() { document.getElementById('adminLoginForm').style.display = 'none'; document.getElementById('memberLoginForm').style.display = ''; populateLoginSelect(); }
 
 function togglePass(inputId, btn) {
